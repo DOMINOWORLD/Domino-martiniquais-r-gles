@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Domino Martiniquais Interactif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Visualization & Content Choices:
+        - Report Info: Cultural Significance -> Goal: Engage -> Presentation: Intro text (Accueil) -> Interaction: Navigation.
+        - Report Info: Detailed Rules (3 players, pioche, boudé, jeu mort <6pts, cochon, etc.) -> Goal: Inform/Clarify -> Presentation: Structured text, HTML tables (Les Règles) -> Interaction: Clickable glossary terms (modal/tooltip), visual aid for distribution (HTML/CSS icons). Justification: Clarity for complex rules.
+        - Report Info: Gameplay Flow & Strategy -> Goal: Explain Dynamics -> Presentation: Narrative text, bullet points (Déroulement & Stratégie).
+        - Report Info: Social Atmosphere, Sounds -> Goal: Evoke Feeling -> Presentation: Descriptive text, Unicode icons (L'Ambiance).
+        - Report Info: Specific Terminology -> Goal: Define -> Presentation: HTML table or definition list (Lexique) -> Interaction: Accessible section.
+        - Report Info: History -> Goal: Contextualize -> Presentation: Concise text (Histoire & Culture).
+        - Library/Method: HTML, Tailwind CSS, Vanilla JS. Unicode for domino icons. No Chart.js needed as no quantitative data charts are present in the source.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fffbeb; /* bg-amber-50 */ color: #292524; /* text-stone-800 */ }
+        .nav-button {
+            padding: 0.5rem 1rem; margin: 0 0.25rem; border-radius: 0.375rem;
+            color: #065f46; /* text-emerald-700 */ background-color: transparent;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 600;
+        }
+        .nav-button.active, .nav-button:hover {
+            background-color: #059669; /* bg-emerald-600 */ color: white;
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .card { background-color: white; border-radius: 0.5rem; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+        .card h2 { color: #047857; /* text-emerald-700 */ font-size: 1.75rem; margin-bottom: 1rem; border-bottom: 2px solid #d1fae5; /* border-emerald-100 */ padding-bottom: 0.5rem; }
+        .card h3 { color: #0369a1; /* text-sky-700 */ font-size: 1.25rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .table-container { max-width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #e7e5e4; /* border-stone-200 */ padding: 0.75rem; text-align: left; }
+        th { background-color: #f5f5f4; /* bg-stone-100 */ color: #065f46; /* text-emerald-700 */ }
+        .domino-icon { font-size: 1.5rem; margin: 0 0.1rem; color: #44403c; /* text-stone-700 */ }
+        .highlight { color: #059669; font-weight: 600; }
+        .lexique-term { cursor: pointer; color: #0369a1; text-decoration: underline; }
+        #lexiqueModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+            padding: 1rem;
+        }
+        #lexiqueModalContent {
+            background-color: white; padding: 2rem; border-radius: 0.5rem;
+            width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-md sticky top-0 z-50 py-4">
+        <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-3xl font-bold text-emerald-700 mb-2 sm:mb-0">Le Domino Martiniquais 🇲🇶</h1>
+            <nav id="navMenu" class="flex flex-wrap justify-center">
+                <button class="nav-button active" data-section="accueil">Accueil</button>
+                <button class="nav-button" data-section="regles">Règles</button>
+                <button class="nav-button" data-section="deroulement">Déroulement & Stratégie</button>
+                <button class="nav-button" data-section="ambiance">L'Ambiance</button>
+                <button class="nav-button" data-section="lexique-section">Lexique</button>
+                <button class="nav-button" data-section="histoire">Histoire & Culture</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <section id="accueil" class="content-section active">
+            <div class="card">
+                <h2>Bienvenue dans l'Univers du Domino Martiniquais !</h2>
+                <p class="mb-4">Le domino en Martinique est bien plus qu'un simple jeu de société. C'est une véritable institution, un pilier de la culture et de la vie sociale, un rituel qui rassemble les générations et anime les conversations. Cette application interactive vous invite à découvrir les subtilités, l'histoire et l'ambiance unique de cette tradition ludique emblématique.</p>
+                <p class="mb-4">Explorez les différentes sections pour comprendre les règles spécifiques, le déroulement passionnant d'une partie, le vocabulaire coloré et l'atmosphère conviviale qui caractérisent le domino martiniquais. Préparez-vous à plonger au cœur d'un patrimoine vivant et vibrant !</p>
+                <div class="text-center text-4xl my-6">
+                    <span class="domino-icon">🁖</span><span class="domino-icon">🁗</span><span class="domino-icon"> domino-icon">🁙</span><span class="domino-icon">🁚</span><span class="domino-icon">🁛</span><span class="domino-icon">🁜</span>
+                </div>
+                <p>Utilisez la navigation ci-dessus pour commencer votre exploration.</p>
+            </div>
+        </section>
+
+        <section id="regles" class="content-section">
+            <div class="card">
+                <h2>Les Règles Spécifiques du Domino Martiniquais</h2>
+                <p class="mb-4">Le domino martiniquais, tout en partageant des bases communes avec d'autres formes du jeu, possède des spécificités qui lui confèrent une saveur unique et influencent profondément sa stratégie et son déroulement. Chaque partie est une danse stratégique où observation et anticipation sont reines.</p>
+
+                <h3>A. Matériel de Jeu Standard</h3>
+                <p>On utilise un jeu de dominos standard dit "double-six", comprenant 28 pièces rectangulaires. Chaque domino est divisé en deux, chaque partie marquée de zéro (le "blanc") à six points.</p>
+                <div class="my-4 text-center">
+                    <span class="domino-icon">🀱</span> (0-0) <span class="domino-icon">🀹</span> (1-1) <span class="domino-icon">🁖</span> (3-3) <span class="domino-icon">🁿</span> (6-6)
+                </div>
+
+                <h3>B. Configuration et Distribution Initiale</h3>
+                <ul class="list-disc list-inside mb-4 pl-4">
+                    <li><strong>Nombre de Joueurs :</strong> Typiquement <span class="highlight">trois joueurs</span>. C'est une différence notable avec la Guadeloupe où le jeu à quatre est plus fréquent.</li>
+                    <li><strong>Distribution des Dominos :</strong> Chaque joueur tire 7 dominos.</li>
+                    <li><strong>La Pioche (ou Talon/Mort) :</strong> Les 7 dominos restants ($28 - (3 \times 7) = 7$) constituent la "pioche". Ces 7 dominos sont mis de côté, face cachée, et <span class="highlight">ne sont généralement pas piochés</span> durant la manche. Cette pioche statique est cruciale pour la stratégie.</li>
+                </ul>
+                <div class="bg-amber-100 p-3 rounded-md my-3">
+                    <p class="font-semibold">Visualisation de la distribution :</p>
+                    <p>Joueur 1: <span class="domino-icon">🁗</span><span class="domino-icon">🁗</span><span class="domino-icon">🁗</span><span class="domino-icon">🁗</span><span class="domino-icon">🁗</span><span class="domino-icon">🁗</span><span class="domino-icon">🁗</span> (7 dominos)</p>
+                    <p>Joueur 2: <span class="domino-icon">🁘</span><span class="domino-icon">🁘</span><span class="domino-icon">🁘</span><span class="domino-icon">🁘</span><span class="domino-icon">🁘</span><span class="domino-icon">🁘</span><span class="domino-icon">🁘</span> (7 dominos)</p>
+                    <p>Joueur 3: <span class="domino-icon">🁙</span><span class="domino-icon">🁙</span><span class="domino-icon">🁙</span><span class="domino-icon">🁙</span><span class="domino-icon">🁙</span><span class="domino-icon">🁙</span><span class="domino-icon">🁙</span> (7 dominos)</p>
+                    <p>Pioche (non jouée): <span class="domino-icon">🁢</span><span class="domino-icon">🁢</span><span class="domino-icon">🁢</span><span class="domino-icon">🁢</span><span class="domino-icon">🁢</span><span class="domino-icon">🁢</span><span class="domino-icon">🁢</span> (7 dominos cachés)</p>
+                </div>
+
+
+                <h3>C. Début et Objectif de la Partie (Manche)</h3>
+                <ul class="list-disc list-inside mb-4 pl-4">
+                    <li><strong>Engagement de la Partie :</strong> Le joueur avec le plus fort double (double-six, puis double-cinq, etc.) engage la partie. Si pas de double, souvent celui avec le domino au total de points le plus élevé.</li>
+                    <li><strong>Objectif Principal :</strong> Se défaire de tous ses dominos avant les adversaires. Le premier à y parvenir "met les autres joueurs cochon" pour la manche.</li>
+                </ul>
+
+                <h3>D. Déroulement du Jeu</h3>
+                <ul class="list-disc list-inside mb-4 pl-4">
+                    <li><strong>Jouer un Domino :</strong> À tour de rôle (sens inverse des aiguilles d'une montre), poser un domino correspondant à une extrémité libre de la chaîne. Les doubles sont souvent posés perpendiculairement.</li>
+                    <li><strong>Passer son Tour (<span class="lexique-term" data-term="Boudé">"Boudé"</span>) :</strong> Si un joueur ne peut pas jouer, il passe son tour en annonçant "Boudé" ou en frappant la table. Il ne pioche pas.</li>
+                    <li><strong>Erreur de Jeu (<span class="lexique-term" data-term="Parisien (faire un)">"Parisien"</span>) :</strong> Poser un domino incorrect. Les conséquences varient.</li>
+                </ul>
+
+                <h3>E. Fin d'une Manche</h3>
+                <p>Une manche se termine si :</p>
+                <ul class="list-disc list-inside mb-4 pl-4">
+                    <li><strong>Un Joueur Vide sa Main :</strong> Il remporte la manche.</li>
+                    <li><strong>Jeu "Mort" (Partie Bloquée) :</strong> Personne ne peut plus jouer.
+                        <ul class="list-disc list-inside ml-6">
+                            <li><strong>Comptage des Points :</strong> Chaque joueur additionne les points sur ses dominos restants.</li>
+                            <li><strong>Condition pour Gagner un Jeu Mort :</strong> Le joueur avec le moins de points <span class="highlight">doit impérativement avoir un total inférieur à 6 points</span>. Sinon, il ne gagne pas la manche (souvent, personne ne gagne).</li>
+                            <li><strong>Variante <span class="lexique-term" data-term="Domino Nonm">"Domino Nonm"</span> :</strong> Si tous les joueurs sont "boudés" (jeu mort et personne ne peut jouer), la manche est nulle et une nouvelle donne est effectuée.</li>
+                        </ul>
+                    </li>
+                </ul>
+                 <div class="bg-sky-100 p-4 rounded-md my-4">
+                    <h4 class="font-semibold text-sky-800">Exemple de fin de manche "Jeu Mort" :</h4>
+                    <p>Joueur A reste avec : 🀴 (0-3) = 3 points</p>
+                    <p>Joueur B reste avec : 🀶 (0-5) = 5 points</p>
+                    <p>Joueur C reste avec : 🁔 (3-2) = 5 points</p>
+                    <p>Joueur A a le moins de points (3) ET son total est inférieur à 6. <span class="highlight">Joueur A gagne la manche.</span></p>
+                    <hr class="my-2 border-sky-300">
+                    <p>Autre scénario :</p>
+                    <p>Joueur A reste avec : 🁗 (3-4) = 7 points</p>
+                    <p>Joueur B reste avec : 🁈 (1-6) = 7 points</p>
+                    <p>Joueur C reste avec : 🁙 (4-4) = 8 points</p>
+                    <p>Joueur A et B ont le moins de points (7), mais leur total n'est PAS inférieur à 6. <span class="highlight">Personne ne gagne la manche</span> (selon la règle stricte). Si la règle "Domino Nonm" s'applique et que tous étaient bloqués, la manche serait annulée.</p>
+                </div>
+
+                <h3>F. Gagner le "Match" et la Sanction du <span class="lexique-term" data-term="Cochon">"Cochon"</span></h3>
+                <ul class="list-disc list-inside mb-4 pl-4">
+                    <li><strong>Remporter le "Match" :</strong> Gagner <span class="highlight">trois manches d'affilée</span>.</li>
+                    <li><strong>Être <span class="lexique-term" data-term="Cochon">"Cochon"</span> :</strong> Si un joueur gagne trois manches consécutives, celui ou ceux des deux autres qui n'ont remporté aucune manche durant cette série sont "cochon(s)". C'est une défaite cuisante !</li>
+                    <li><strong>Conséquence d'être "Cochon" :</strong> Le joueur "cochon" quitte la table et cède sa place à un autre joueur attendant. Cela assure une rotation et une participation communautaire.</li>
+                </ul>
+
+                <h3>G. Relancer une Nouvelle Manche</h3>
+                <p>Après chaque manche (sauf si un "cochon" est désigné), le <span class="highlight">gagnant de la manche précédente relance la suivante</span>. Il commence en jouant le domino de son choix de sa main (pas forcément un double).</p>
+
+                <h3>H. Stratégie Essentielle</h3>
+                <p>Le domino martiniquais est un jeu de stratégie affûtée. Les joueurs expérimentés :</p>
+                <ul class="list-disc list-inside pl-4">
+                    <li>Comptent les dominos joués pour déduire ceux des adversaires et ceux de la pioche cachée.</li>
+                    <li>Observent attentivement le jeu adverse (hésitations, assurance).</li>
+                    <li>Utilisent le bluff et l'intimidation (claquer ses dominos).</li>
+                    <li>Visent à se constituer un <span class="lexique-term" data-term="Parc à cochons">"parc à cochons"</span> (tableau de chasse des adversaires rendus "cochon").</li>
+                </ul>
+
+                <div class="table-container my-6">
+                    <h3 class="mt-6">Tableau Récapitulatif des Règles Clés</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Caractéristique</th>
+                                <th>Règle Martiniquaise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Nombre de joueurs</td><td>3</td></tr>
+                            <tr><td>Jeu de dominos</td><td>Double-six (28 pièces)</td></tr>
+                            <tr><td>Distribution</td><td>7 dominos par joueur, 7 en pioche (non tirée)</td></tr>
+                            <tr><td>Début de manche</td><td>Plus fort double (ou plus haute pièce). Puis, gagnant manche précédente avec domino de son choix.</td></tr>
+                            <tr><td>Objectif de manche</td><td>Poser tous ses dominos.</td></tr>
+                            <tr><td>Passer son tour</td><td>"Boudé" (pas de pioche dans les 7 dominos mis de côté).</td></tr>
+                            <tr><td>Jeu "Mort" (bloqué)</td><td>Comptage des points. Gagnant si moins de points ET total inférieur à 6 points.</td></tr>
+                            <tr><td>"Domino Nonm"</td><td>Si tous joueurs "boudés" (jeu mort et personne ne peut jouer), manche nulle.</td></tr>
+                            <tr><td>Gagner le "match"</td><td>Gagner 3 manches consécutives.</td></tr>
+                            <tr><td>"Être Cochon"</td><td>N'avoir gagné aucune des 3 manches consécutives remportées par un adversaire.</td></tr>
+                            <tr><td>Conséquence "Cochon"</td><td>Quitte la partie, remplacé par un autre joueur.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="deroulement" class="content-section">
+            <div class="card">
+                <h2>Déroulement d'une Partie Typique : Stratégie et Convivialité</h2>
+                <p class="mb-4">Une partie de dominos en Martinique est un véritable rituel social, mêlant concentration, astuce, et une ambiance unique. Ce n'est pas un jeu silencieux ; c'est une interaction vivante, sonore et parfois bruyante.</p>
+
+                <h3>A. La Mise en Place et l'Ambiance Initiale</h3>
+                <p>Les joueurs s'installent, souvent autour d'une table improvisée, dans une ambiance conviviale. Un verre de Ti'punch ou une bière locale accompagne souvent les échanges passionnés. La partie se fait dans la bonne humeur, mais avec un esprit de compétition palpable.</p>
+
+                <h3>B. Les Premiers Tours et la Montée en Tension</h3>
+                <p>Le premier domino est souvent <span class="highlight">claqué avec assurance</span> sur la table, un geste de confiance ou d'intimidation. Les regards s'aiguisent, les joueurs observent, comptent, et tentent de deviner les mains adverses et la pioche cachée. La tension monte à mesure que la chaîne s'allonge et les options se réduisent.</p>
+
+                <h3>C. Les Dynamiques de Jeu : Blocages, "Boudés" et Stratagèmes</h3>
+                <p>Chaque joueur place ses pièces judicieusement pour avancer et contrer les adversaires. Les annonces de "<span class="lexique-term" data-term="Boudé">Boudé!</span>" résonnent. Les stratégies de blocage sont fréquentes : on essaie de gêner un adversaire ou de le forcer à garder des dominos à points élevés. Le bluff est essentiel ; on peut feindre la difficulté ou afficher une confiance excessive.</p>
+
+                <h3>D. Le Climax d'une Manche</h3>
+                <p>Soit un joueur pose triomphalement son dernier domino ("Domino!"), soit le jeu se fige ("jeu mort"). S'ensuit le décompte des points, avec le suspense de la règle des "moins de 6 points". Une manche nulle peut ajouter des rebondissements.</p>
+
+                <h3>E. Vers la Victoire du Match et la Désignation du <span class="lexique-term" data-term="Cochon">"Cochon"</span></h3>
+                <p>Les manches se succèdent. Si un joueur enchaîne deux victoires, la tension monte. La troisième victoire consécutive signe le gain du "match" et, potentiellement, la désignation d'un ou plusieurs "<span class="lexique-term" data-term="Cochon">cochon(s)</span>". L'ambiance devient alors taquine, mais toujours dans un esprit de camaraderie. Certaines parties peuvent durer "des nuits entières".</p>
+                
+                <h3 class="mt-6">Stratégies Clés à Maîtriser</h3>
+                <ul class="list-disc list-inside pl-4">
+                    <li><strong>Comptage des Dominos :</strong> Mémoriser les dominos joués est crucial pour anticiper les mains adverses et la pioche. Savoir quels chiffres sont "morts" (tous joués ou dans la pioche) est un avantage majeur.</li>
+                    <li><strong>Gestion des Doubles :</strong> Les doubles peuvent être puissants pour ouvrir des branches, mais aussi dangereux s'ils sont les derniers en main et que le jeu se bloque.</li>
+                    <li><strong>Forcer le "Boudé" :</strong> Jouer de manière à ce que les extrémités de la chaîne ne correspondent pas aux dominos que vous suspectez chez un adversaire.</li>
+                    <li><strong>Se Débarrasser des Gros Points :</strong> Surtout si un blocage semble imminent, essayez de jouer vos 5 et 6 pour éviter un score élevé en cas de "jeu mort".</li>
+                    <li><strong>Le Bluff Psychologique :</strong> L'attitude, le claquement des dominos, les commentaires... tout peut influencer la perception des adversaires.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="ambiance" class="content-section">
+            <div class="card">
+                <h2>L'Art et l'Ambiance du Domino Martiniquais</h2>
+                <p class="mb-4">L'expérience du domino martiniquais est multisensorielle, se déroulant dans un contexte social et esthétique unique. Les "visuels" du jeu englobent toute la scène et l'énergie qui s'en dégage.</p>
+
+                <h3>A. Les Dominos Eux-Mêmes</h3>
+                <p>Traditionnellement noirs aux points blancs, les dominos peuvent être en bois, nacre, os, ou plus couramment en plastique. Des jeux personnalisés, parfois ornés de motifs locaux comme le Madras, témoignent de l'attachement à l'objet.</p>
+
+                <h3>B. Le Cadre de Jeu : De l'Intimité à l'Espace Public</h3>
+                <p>Les parties se tiennent partout : foyers, bars, places publiques, plages... Cette polyvalence souligne l'intégration profonde du jeu dans le tissu social et sa grande visibilité.</p>
+                <div class="text-center my-4">
+                    <span>🏡</span> <span class="mx-2 text-2xl">🍻</span> <span>🌳</span> <span class="mx-2 text-2xl">🏖️</span>
+                </div>
+
+                <h3>C. L'Atmosphère Sonore et Gestuelle</h3>
+                <p>Le domino martiniquais est tout sauf silencieux. Rires, musique, discussions animées... et surtout, le <span class="highlight">claquement sec et sonore des dominos</span> sur la table. Ce geste est une forme de communication : confiance, défi, conclusion d'un coup stratégique, intimidation. Chaque pose est une petite performance, un véritable spectacle.</p>
+
+                <h3>D. Les Acteurs du Jeu : Passion et Transmission</h3>
+                <p>Les Martiniquais sont passionnés et peuvent jouer des heures. Cette passion se transmet de génération en génération. Les enfants apprennent en observant leurs aînés, qui transmettent savoir et sagesse. Les joueurs sont des acteurs d'un rituel social.</p>
+                <p class="mt-2">Imaginez la scène : des visages concentrés ou animés, des mains qui s'agitent, des exclamations, le son des pièces qui frappent le bois, le tout baigné dans la chaleur et la lumière des Antilles. C'est une expérience vivante, bien au-delà de simples pièces alignées.</p>
+            </div>
+        </section>
+
+        <section id="lexique-section" class="content-section">
+            <div class="card">
+                <h2>Lexique du Domino Martiniquais</h2>
+                <p class="mb-4">Le domino martiniquais possède un vocabulaire riche et imagé. Voici quelques termes clés pour mieux comprendre les échanges autour de la table de jeu. Cliquez sur un terme pour voir sa définition.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Terme</th>
+                                <th>Signification et Usage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lexiqueTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="histoire" class="content-section">
+            <div class="card">
+                <h2>Histoire et Ancrage Culturel</h2>
+                <p class="mb-4">Bien que ses origines soient lointaines (probablement la Chine ancienne, puis l'Europe au XVIIIe siècle), le domino a trouvé un terreau particulièrement fertile en Martinique, s'intégrant profondément à la culture locale.</p>
+
+                <h3>A. L'Arrivée et l'Appropriation Caribéenne</h3>
+                <p>Le jeu a voyagé jusqu'au Nouveau Monde, y compris les Caraïbes, où il a été adopté et transformé. Son accessibilité et sa convivialité expliquent sa popularité, s'intégrant naturellement aux événements sociaux festifs.</p>
+
+                <h3>B. L'Enracinement Profond en Martinique</h3>
+                <p>En Martinique, le domino est devenu plus qu'un passe-temps ; c'est une véritable appropriation culturelle. Les règles spécifiques (comme le jeu à trois), les rituels sociaux et le vocabulaire témoignent de cette transformation. Il illustre un processus de créolisation : un élément extérieur adapté, modifié et investi de significations locales.</p>
+                <p class="mt-2">La transmission intergénérationnelle est forte, assurant la pérennité du jeu et des valeurs associées. Le domino est un "texte culturel" informel, reflétant la convivialité, le respect, l'esprit de compétition teinté d'humour, et l'importance de l'expression. Célébrer ce jeu, c'est célébrer un patrimoine et une histoire collective.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-6 mt-8 bg-white border-t border-stone-200">
+        <p class="text-sm text-stone-600">&copy; 2024 Explorateur du Domino Martiniquais. Inspiré par la richesse culturelle de la Martinique.</p>
+    </footer>
+
+    <div id="lexiqueModal">
+        <div id="lexiqueModalContent">
+            <h3 id="modalTerm" class="text-2xl font-bold text-emerald-700 mb-3"></h3>
+            <p id="modalDefinition" class="text-stone-700"></p>
+            <button id="closeModalButton" class="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-150 w-full">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        const navButtons = document.querySelectorAll('.nav-button');
+        const contentSections = document.querySelectorAll('.content-section');
+        const lexiqueTerms = document.querySelectorAll('.lexique-term');
+        const lexiqueModal = document.getElementById('lexiqueModal');
+        const modalTerm = document.getElementById('modalTerm');
+        const modalDefinition = document.getElementById('modalDefinition');
+        const closeModalButton = document.getElementById('closeModalButton');
+        const lexiqueTableBody = document.getElementById('lexiqueTableBody');
+
+        const lexiqueData = {
+            "Boudé": "Action de déclarer qu'un joueur ne peut pas jouer et doit donc passer son tour. Le joueur ne pioche pas.",
+            "Cochon": "Joueur qui a perdu trois manches d'affilée alors qu'un adversaire les a remportées, sans en avoir gagné une seule lui-même. Il doit céder sa place.",
+            "Domino Nonm": "Règle spécifique pour un jeu mort où, si tous les joueurs sont bloqués et incapables de jouer, la manche est considérée comme nulle et est rejouée.",
+            "Mettre (les autres) cochon": "Action de gagner une manche en posant tous ses dominos, ou par extension, gagner le match de trois manches et ainsi désigner un adversaire comme 'cochon'.",
+            "Parc à cochons": "Expression imagée désignant l'ensemble des joueurs qu'un joueur expérimenté a déjà 'mis cochon' au fil du temps. C'est un signe de sa maîtrise et de sa réputation.",
+            "Parisien (faire un)": "Se dit d'un joueur qui pose un domino incorrect, que ce soit par erreur ou délibérément. Les conséquences peuvent varier.",
+            "Pioche (ou Talon/Mort)": "Les 7 dominos qui sont mis de côté, face cachée, au début de chaque manche après la distribution initiale aux trois joueurs. Ces dominos ne sont pas utilisés pour piocher."
+        };
+
+        function displayLexiqueTable() {
+            for (const term in lexiqueData) {
+                const row = lexiqueTableBody.insertRow();
+                const cellTerm = row.insertCell();
+                const cellDef = row.insertCell();
+                
+                const termSpan = document.createElement('span');
+                termSpan.classList.add('lexique-term', 'font-semibold');
+                termSpan.textContent = term;
+                termSpan.dataset.term = term;
+                cellTerm.appendChild(termSpan);
+                
+                cellDef.textContent = lexiqueData[term];
+            }
+            // Re-attach event listeners for newly created terms in the table
+            document.querySelectorAll('#lexique-section .lexique-term').forEach(attachLexiqueListener);
+        }
+        
+        function showSection(sectionId) {
+            contentSections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === sectionId) {
+                    section.classList.add('active');
+                }
+            });
+            navButtons.forEach(button => {
+                button.classList.remove('active');
+                if (button.dataset.section === sectionId) {
+                    button.classList.add('active');
+                }
+            });
+            window.scrollTo(0,0); // Scroll to top on section change
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                showSection(button.dataset.section);
+            });
+        });
+
+        function openLexiqueModal(termKey) {
+            if (lexiqueData[termKey]) {
+                modalTerm.textContent = termKey;
+                modalDefinition.textContent = lexiqueData[termKey];
+                lexiqueModal.style.display = 'flex';
+            }
+        }
+
+        function attachLexiqueListener(element) {
+            element.addEventListener('click', (e) => {
+                e.preventDefault(); // Prevent potential page jump if it were an anchor
+                openLexiqueModal(element.dataset.term);
+            });
+        }
+
+        lexiqueTerms.forEach(attachLexiqueListener);
+
+        closeModalButton.addEventListener('click', () => {
+            lexiqueModal.style.display = 'none';
+        });
+
+        lexiqueModal.addEventListener('click', (e) => {
+            if (e.target === lexiqueModal) { // Click outside the content
+                lexiqueModal.style.display = 'none';
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('accueil'); // Show accueil section by default
+            displayLexiqueTable(); // Populate the lexique table
+        });
+
+    </script>
+</body>
+</html>
