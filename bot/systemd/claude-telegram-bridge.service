@@ -1,0 +1,35 @@
+[Unit]
+Description=Pont Telegram <-> Claude Code
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# Remplacez par votre nom d'utilisateur Linux (celui qui a installe Claude Code)
+User=CHANGE_ME
+Group=CHANGE_ME
+
+# Chemin absolu vers le dossier bot/ de ce depot
+WorkingDirectory=/home/CHANGE_ME/Domino-martiniquais-r-gles/bot
+
+# Charge les variables d'environnement depuis .env
+EnvironmentFile=/home/CHANGE_ME/Domino-martiniquais-r-gles/bot/.env
+
+# Utilise l'interpreteur du venv cree a l'installation
+ExecStart=/home/CHANGE_ME/Domino-martiniquais-r-gles/bot/.venv/bin/python /home/CHANGE_ME/Domino-martiniquais-r-gles/bot/bridge.py
+
+# Redemarre automatiquement si le bot plante
+Restart=on-failure
+RestartSec=5
+
+# Journalisation via journalctl
+StandardOutput=journal
+StandardError=journal
+
+# Durcissement leger
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

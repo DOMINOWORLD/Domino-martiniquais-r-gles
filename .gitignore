@@ -1,0 +1,15 @@
+# Secrets — ne jamais commiter
+.env
+.env.local
+*.secret
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Logs
+*.log
