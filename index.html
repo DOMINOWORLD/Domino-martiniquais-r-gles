@@ -48,6 +48,15 @@
             background-color: white; padding: 2rem; border-radius: 0.5rem;
             width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;
         }
+        .telegram-button {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.6rem 1.1rem; border-radius: 9999px;
+            background-color: #0088cc; color: white; font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .telegram-button:hover { background-color: #006fa3; transform: translateY(-1px); }
+        .telegram-button svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
     </style>
 </head>
 <body class="antialiased">
@@ -279,6 +288,16 @@
     </main>
 
     <footer class="text-center py-6 mt-8 bg-white border-t border-stone-200">
+        <div class="flex flex-wrap justify-center gap-3 mb-4">
+            <a id="telegramShareButton" class="telegram-button" href="#" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                Partager sur Telegram
+            </a>
+            <a class="telegram-button" href="https://t.me/Tiklakbot" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                Discuter avec @Tiklakbot
+            </a>
+        </div>
         <p class="text-sm text-stone-600">&copy; 2024 Explorateur du Domino Martiniquais. Inspiré par la richesse culturelle de la Martinique.</p>
     </footer>
 
@@ -377,9 +396,19 @@
             }
         });
         
+        function setupTelegramShareButton() {
+            const shareButton = document.getElementById('telegramShareButton');
+            if (!shareButton) return;
+            const pageUrl = window.location.href;
+            const shareText = 'Découvrez les règles du Domino Martiniquais 🇲🇶';
+            shareButton.href = 'https://t.me/share/url?url=' +
+                encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareText);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             showSection('accueil'); // Show accueil section by default
             displayLexiqueTable(); // Populate the lexique table
+            setupTelegramShareButton(); // Wire the Telegram share link
         });
 
     </script>
