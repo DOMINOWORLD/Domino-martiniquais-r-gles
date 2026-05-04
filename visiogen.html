@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>VISIOgen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#060608;--ink1:#0e0e12;--ink2:#16161c;--ink3:#202028;
+  --line:rgba(255,255,255,0.07);--line2:rgba(255,255,255,0.12);
+  --snow:#f0eee9;--snow2:rgba(240,238,233,0.55);--snow3:rgba(240,238,233,0.25);
+  --a1:#ff6b6b;--a2:#c084fc;--a3:#60a5fa;
+  --grad:linear-gradient(135deg,#ff6b6b 0%,#c084fc 50%,#60a5fa 100%);
+  --grad-soft:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(192,132,252,0.15),rgba(96,165,250,0.15));
+  --r:16px;--bar-h:68px;
+  --sans:'Bricolage Grotesque',sans-serif;
+  --mono:'Geist Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:var(--sans);color:var(--snow);-webkit-tap-highlight-color:transparent}
+input,textarea{user-select:text;-webkit-user-select:text}
+
+.app{
+  height:100dvh;display:flex;flex-direction:column;
+  max-width:430px;margin:0 auto;overflow:hidden;
+  background:var(--ink);position:relative;
+}
+.app::before{
+  content:'';position:fixed;top:-100px;left:50%;transform:translateX(-50%);
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(192,132,252,0.07) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;flex-shrink:0;position:relative;z-index:10}
+.logo{font-family:var(--sans);font-weight:700;font-size:18px;letter-spacing:-0.3px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-right{display:flex;gap:8px}
+.hdr-btn{width:34px;height:34px;border-radius:10px;background:var(--ink2);border:1px solid var(--line2);color:var(--snow3);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .15s}
+.hdr-btn:active{opacity:.6;transform:scale(.93)}
+.hdr-btn.glow{border-color:rgba(192,132,252,.4);color:#c084fc}
+
+/* FEED */
+.feed{
+  flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:8px 16px calc(var(--bar-h) + 52px + 20px);
+  display:flex;flex-direction:column;gap:20px;
+  position:relative;z-index:1;scrollbar-width:none;
+}
+.feed::-webkit-scrollbar{display:none}
+
+/* EMPTY */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 24px;text-align:center;min-height:60vh}
+.orb{width:80px;height:80px;border-radius:50%;background:var(--grad-soft);border:1px solid rgba(192,132,252,.2);display:flex;align-items:center;justify-content:center;font-size:30px;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,132,252,.08)}50%{transform:scale(1.06);box-shadow:0 0 30px 10px rgba(192,132,252,.06)}}
+.empty-h{font-size:19px;font-weight:600;letter-spacing:-.3px}
+.empty-sub{font-size:13px;color:var(--snow3);line-height:1.6;max-width:220px}
+.sugs{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.sug{background:var(--ink2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--snow2);cursor:pointer;text-align:left;transition:all .15s;line-height:1.4;font-family:var(--sans)}
+.sug:active{background:var(--ink3);border-color:rgba(192,132,252,.3)}
+
+/* USER BUBBLE */
+.bubble{align-self:flex-end;max-width:78%;background:var(--grad);border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:13px;font-weight:500;color:#fff;line-height:1.5;animation:slideUp .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* IMAGE ENTRY */
+.img-entry{display:flex;flex-direction:column;gap:10px;animation:slideUp .35s cubic-bezier(.34,1.56,.64,1)}
+.ai-lbl{display:flex;align-items:center;gap:7px;padding-left:2px}
+.ai-dot{width:22px;height:22px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.ai-name{font-size:11px;font-weight:600;color:var(--snow3);letter-spacing:.3px;font-family:var(--mono)}
+
+.img-card{border-radius:16px;overflow:hidden;background:var(--ink2);border:1px solid var(--line);position:relative;width:100%}
+.img-wrap{position:relative;aspect-ratio:1;width:100%;overflow:hidden}
+.img-wrap.r32{aspect-ratio:3/2}.img-wrap.r23{aspect-ratio:2/3}.img-wrap.r169{aspect-ratio:16/9}.img-wrap.r916{aspect-ratio:9/16}
+.img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s ease}
+
+/* SKELETON */
+.skel{position:absolute;inset:0;background:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2;transition:opacity .4s}
+.skel.done{opacity:0;pointer-events:none}
+.skel-bar{width:80px;height:2px;border-radius:2px;background:var(--ink3);overflow:hidden;position:relative}
+.skel-bar::after{content:'';position:absolute;inset:0;background:var(--grad);animation:barslide 1.6s ease-in-out infinite;transform:translateX(-100%)}
+@keyframes barslide{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+.skel-txt{font-family:var(--mono);font-size:10px;color:var(--snow3);letter-spacing:1px;animation:flicker 2s ease infinite}
+@keyframes flicker{0%,100%{opacity:.3}60%{opacity:1}}
+.sdots{display:flex;gap:5px}
+.sdot{width:4px;height:4px;border-radius:50%;background:var(--a2);opacity:.4;animation:sdp 1s ease infinite}
+.sdot:nth-child(2){animation-delay:.15s}.sdot:nth-child(3){animation-delay:.3s}
+@keyframes sdp{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}}
+
+/* META BAR */
+.img-meta{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--ink1)}
+.img-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mtag{font-family:var(--mono);font-size:9px;color:var(--snow3);background:var(--ink3);border:1px solid var(--line);border-radius:5px;padding:2px 6px;letter-spacing:.3px}
+.mtag.ed{color:#c084fc;border-color:rgba(192,132,252,.3)}
+.img-btns{display:flex;gap:6px}
+.icb{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--ink2);color:var(--snow3);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.icb:active{transform:scale(.88);opacity:.7}
+
+/* EDIT STRIP */
+.edit-strip{background:linear-gradient(135deg,rgba(192,132,252,.08),rgba(96,165,250,.08));border:1px solid rgba(192,132,252,.2);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin:0 14px}
+.es-thumb{width:36px;height:36px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1px solid rgba(192,132,252,.3)}
+.es-thumb img{width:100%;height:100%;object-fit:cover}
+.es-info{flex:1;min-width:0}
+.es-lbl{font-size:10px;font-weight:600;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2px}
+.es-p{font-size:11px;color:var(--snow3);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.es-x{background:none;border:none;color:var(--snow3);font-size:16px;cursor:pointer;padding:4px;flex-shrink:0}
+.es-x:active{color:#ff6b6b}
+
+/* CHIPS */
+.chips{
+  position:fixed;bottom:var(--bar-h);left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;padding:6px 16px;display:flex;gap:7px;
+  overflow-x:auto;scrollbar-width:none;z-index:90;
+  background:linear-gradient(to top,var(--ink) 50%,transparent);
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:30px;padding:0 12px;border-radius:30px;background:var(--ink2);border:1px solid var(--line2);color:var(--snow2);font-family:var(--sans);font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s}
+.chip.on{background:rgba(192,132,252,.12);border-color:rgba(192,132,252,.45);color:#c084fc}
+.chip:active{opacity:.7;transform:scale(.95)}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--grad);flex-shrink:0}
+.div-chip{width:1px;background:var(--line2);flex-shrink:0;margin:4px 0}
+
+/* BAR */
+.bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;height:var(--bar-h);
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+  background:rgba(6,6,8,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--line);z-index:100;
+}
+.bar-wrap{flex:1;background:var(--ink2);border:1px solid var(--line2);border-radius:22px;display:flex;align-items:center;padding:0 14px;transition:border-color .2s;min-height:44px}
+.bar-wrap:focus-within{border-color:rgba(192,132,252,.5);box-shadow:0 0 0 3px rgba(192,132,252,.07)}
+.bar-in{flex:1;background:none;border:none;outline:none;color:var(--snow);font-family:var(--sans);font-size:14px;font-weight:400;line-height:1;padding:12px 0}
+.bar-in::placeholder{color:var(--snow3)}
+.cfg-btn{width:30px;height:30px;background:none;border:none;color:var(--snow3);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cfg-btn:active{color:var(--a2)}
+.send{width:44px;height:44px;border-radius:50%;background:var(--grad);border:none;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 16px rgba(192,132,252,.25);transition:all .15s}
+.send:active:not(:disabled){transform:scale(.9)}
+.send:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.send.spin{animation:rspin 1s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+
+/* SHEET */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;backdrop-filter:blur(4px);animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--ink1);border-radius:24px 24px 0 0;border:1px solid var(--line2);border-bottom:none;padding:0 20px 36px;z-index:201;animation:sheetup .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes sheetup{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
+.s-handle{width:36px;height:4px;border-radius:2px;background:var(--ink3);margin:12px auto 20px}
+.s-title{font-size:15px;font-weight:600;margin-bottom:20px;letter-spacing:-.2px}
+.s-group{display:flex;flex-direction:column;gap:16px}
+.s-item{display:flex;flex-direction:column;gap:8px}
+.s-lbl{font-family:var(--mono);font-size:10px;color:var(--snow3);letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.s-lbl em{color:#c084fc;font-style:normal;font-family:var(--sans);font-size:12px;letter-spacing:0}
+.s-chips{display:flex;flex-wrap:wrap;gap:7px}
+.sch{height:32px;padding:0 13px;border-radius:30px;background:var(--ink2);border:1px solid var(--line2);color:var(--snow2);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
+.sch.on{background:rgba(192,132,252,.12);border-color:rgba(192,132,252,.5);color:#c084fc}
+.sch:active{opacity:.7}
+.s-range{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;height:3px;border-radius:2px;accent-color:#c084fc;cursor:pointer}
+.neg{width:100%;background:var(--ink2);border:1px solid var(--line);border-radius:10px;color:var(--snow);font-family:var(--sans);font-size:13px;padding:10px 12px;outline:none;resize:none}
+.neg:focus{border-color:rgba(192,132,252,.4)}
+.neg::placeholder{color:var(--snow3)}
+.seed-row{display:flex;gap:8px}
+.seed-in{flex:1;background:var(--ink2);border:1px solid var(--line);border-radius:10px;color:var(--snow);font-family:var(--mono);font-size:12px;padding:9px 12px;outline:none}
+.seed-in:focus{border-color:rgba(192,132,252,.4)}
+.seed-in::placeholder{color:var(--snow3)}
+.dice{width:38px;height:38px;border-radius:10px;background:var(--ink2);border:1px solid var(--line2);color:var(--snow2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dice:active{opacity:.7}
+
+/* ERROR */
+.err-card{aspect-ratio:1;background:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--snow3);font-size:12px}
+
+/* TOAST */
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ink2);border:1px solid var(--line2);border-radius:20px;padding:8px 16px;font-size:12px;font-weight:500;color:var(--snow2);z-index:999;white-space:nowrap;display:flex;align-items:center;gap:6px;pointer-events:none;animation:dropin .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes dropin{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="logo">✦ VISIOgen</div>
+    <div class="hdr-right">
+      <div class="hdr-btn glow" id="edit-indicator" style="display:none">✎</div>
+      <div class="hdr-btn" onclick="clearFeed()">↺</div>
+    </div>
+  </header>
+
+  <div class="feed" id="feed">
+    <div class="empty" id="empty-state">
+      <div class="orb">✦</div>
+      <div class="empty-h">Que veux-tu créer ?</div>
+      <div class="empty-sub">Décris une image et laisse l'IA la générer</div>
+      <div class="sugs">
+        <button class="sug" onclick="useSug(this)">Portrait d'une femme en forêt tropicale, lumière dorée</button>
+        <button class="sug" onclick="useSug(this)">Architecture futuriste au coucher du soleil, style Zaha Hadid</button>
+        <button class="sug" onclick="useSug(this)">Paysage de Martinique, plage de sable blanc, eau turquoise</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="edit-strip" id="edit-strip" style="display:none;margin-bottom:4px">
+    <div class="es-thumb"><img id="es-img" src="" alt=""/></div>
+    <div class="es-info">
+      <div class="es-lbl">Mode Édition actif</div>
+      <div class="es-p" id="es-text"></div>
+    </div>
+    <button class="es-x" onclick="clearEdit()">✕</button>
+  </div>
+
+  <div class="chips" id="chips-row"></div>
+
+  <div class="bar">
+    <div class="bar-wrap">
+      <input class="bar-in" id="prompt-input" placeholder="Décris ton image…" onkeydown="onKey(event)"/>
+      <button class="cfg-btn" onclick="openSheet()">⚙</button>
+    </div>
+    <button class="send" id="send-btn" onclick="generate()">↑</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" style="display:none" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" style="display:none">
+  <div class="s-handle"></div>
+  <div class="s-title">Paramètres avancés</div>
+  <div class="s-group">
+    <div class="s-item">
+      <div class="s-lbl">Style visuel</div>
+      <div class="s-chips" id="style-chips"></div>
+    </div>
+    <div class="s-item">
+      <div class="s-lbl">Steps <em id="steps-val">28</em></div>
+      <div class="s-range">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--snow3)">10</span>
+        <input type="range" id="steps-range" min="10" max="50" value="28" oninput="document.getElementById('steps-val').textContent=this.value"/>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--snow3)">50</span>
+      </div>
+    </div>
+    <div class="s-item">
+      <div class="s-lbl">Prompt négatif</div>
+      <textarea class="neg" id="neg-input" rows="2" placeholder="Ex: flou, texte, watermark…"></textarea>
+    </div>
+    <div class="s-item">
+      <div class="s-lbl">Seed</div>
+      <div class="seed-row">
+        <input class="seed-in" id="seed-input" type="number" placeholder="Aléatoire si vide"/>
+        <button class="dice" onclick="randomSeed()">🎲</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+let model  = 'flux';
+let ratio  = '1:1';
+let style  = '';
+let editTarget = null;
+let generating = false;
+let toastTimer = null;
+
+const SIZES = {
+  '1:1':{w:512,h:512},'3:2':{w:768,h:512},'2:3':{w:512,h:768},
+  '16:9':{w:1024,h:576},'9:16':{w:576,h:1024}
+};
+
+const MODELS = [
+  {id:'flux',label:'Flux'},
+  {id:'flux-realism',label:'Réalisme'},
+  {id:'flux-anime',label:'Anime'},
+  {id:'flux-3d',label:'3D'},
+  {id:'turbo',label:'Turbo ⚡'},
+];
+
+const STYLES = [
+  {id:'',label:'Aucun'},
+  {id:', cinematic lighting, photorealistic',label:'Cinéma'},
+  {id:', digital art, vibrant colors',label:'Digital Art'},
+  {id:', oil painting, fine art',label:'Peinture'},
+  {id:', minimalist, clean',label:'Minimal'},
+  {id:', dark moody atmosphere',label:'Sombre'},
+  {id:', neon cyberpunk',label:'Cyberpunk'},
+];
+
+function buildChips() {
+  const row = document.getElementById('chips-row');
+  row.innerHTML = '';
+
+  MODELS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (m.id === model ? ' on' : '');
+    b.innerHTML = (m.id === model ? '<span class="cdot"></span>' : '') + m.label;
+    b.onclick = () => { model = m.id; buildChips(); };
+    row.appendChild(b);
+  });
+
+  const sep = document.createElement('div');
+  sep.className = 'div-chip';
+  row.appendChild(sep);
+
+  Object.keys(SIZES).forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (r === ratio ? ' on' : '');
+    b.textContent = r;
+    b.onclick = () => { ratio = r; buildChips(); };
+    row.appendChild(b);
+  });
+}
+
+function buildStyleChips() {
+  const c = document.getElementById('style-chips');
+  c.innerHTML = '';
+  STYLES.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sch' + (s.id === style ? ' on' : '');
+    b.textContent = s.label;
+    b.onclick = () => { style = s.id; buildStyleChips(); };
+    c.appendChild(b);
+  });
+}
+
+function generate() {
+  const input = document.getElementById('prompt-input');
+  const txt = input.value.trim();
+  if (!txt) { input.focus(); return; }
+  if (generating) return;
+
+  const fullPrompt = (editTarget ? editTarget.prompt + ', ' + txt : txt) + style;
+  const { w, h } = SIZES[ratio];
+  const seedVal = document.getElementById('seed-input').value || Math.floor(Math.random() * 999999);
+  const neg = document.getElementById('neg-input').value.trim();
+  const steps = document.getElementById('steps-range').value;
+
+  let up = fullPrompt;
+  if (neg) up += ' --no ' + neg;
+
+  const url = 'https://image.pollinations.ai/prompt/'
+    + encodeURIComponent(up)
+    + '?width=' + w + '&height=' + h
+    + '&seed=' + seedVal
+    + '&model=' + model
+    + '&steps=' + steps
+    + '&nologo=true&nofeed=true';
+
+  const id = Date.now();
+  const isEdited = !!editTarget;
+  const capturedModel = model;
+  const capturedRatio = ratio;
+
+  document.getElementById('empty-state').style.display = 'none';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = txt;
+  document.getElementById('feed').appendChild(bubble);
+
+  const entry = document.createElement('div');
+  entry.className = 'img-entry';
+  entry.id = 'entry-' + id;
+
+  const ratioClass = {'1:1':'','3:2':' r32','2:3':' r23','16:9':' r169','9:16':' r916'}[capturedRatio] || '';
+
+  entry.innerHTML = `
+    <div class="ai-lbl">
+      <div class="ai-dot">✦</div>
+      <div class="ai-name">VISIOgen · ${capturedModel} · ${capturedRatio}</div>
+    </div>
+    <div class="img-card">
+      <div class="img-wrap${ratioClass}" id="wrap-${id}">
+        <img id="img-${id}" src="${url}" style="opacity:0" alt=""/>
+        <div class="skel" id="skel-${id}">
+          <div class="sdots"><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div></div>
+          <div class="skel-bar"></div>
+          <div class="skel-txt">génération en cours</div>
+        </div>
+      </div>
+      <div class="img-meta" id="meta-${id}" style="display:none">
+        <div class="img-info">
+          ${isEdited ? '<span class="mtag ed">✎ édité</span>' : ''}
+          <span class="mtag">${capturedRatio}</span>
+          <span class="mtag">${capturedModel}</span>
+        </div>
+        <div class="img-btns">
+          <button class="icb" onclick="selectEdit(${id})" title="Éditer">✎</button>
+          <button class="icb" onclick="downloadImg('${url}',${id})" title="Télécharger">↓</button>
+          <button class="icb" onclick="delEntry(${id})" title="Supprimer">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('feed').appendChild(entry);
+  input.value = '';
+  generating = true;
+  clearEdit();
+
+  const btn = document.getElementById('send-btn');
+  btn.classList.add('spin');
+  btn.disabled = true;
+  btn.textContent = '◌';
+
+  scrollFeed();
+
+  const img = document.getElementById('img-' + id);
+  img.onload = () => {
+    img.style.opacity = '1';
+    document.getElementById('skel-' + id).classList.add('done');
+    document.getElementById('meta-' + id).style.display = 'flex';
+    entry.dataset.prompt = fullPrompt;
+    entry.dataset.url = url;
+    entry.dataset.id = id;
+    generating = false;
+    btn.classList.remove('spin');
+    btn.disabled = false;
+    btn.textContent = '↑';
+    showToast('Image générée', '✦');
+    scrollFeed();
+  };
+  img.onerror = () => {
+    const wrap = document.getElementById('wrap-' + id);
+    wrap.innerHTML = '<div class="err-card"><span style="font-size:24px;opacity:.3">⚠</span><span>Erreur de connexion</span></div>';
+    generating = false;
+    btn.classList.remove('spin');
+    btn.disabled = false;
+    btn.textContent = '↑';
+    showToast('Erreur réseau', '⚠');
+  };
+}
+
+function selectEdit(id) {
+  const entry = document.getElementById('entry-' + id);
+  const url = entry?.dataset?.url;
+  const prompt = entry?.dataset?.prompt;
+  if (!url || !prompt) return;
+
+  editTarget = { id, url, prompt };
+  document.getElementById('es-img').src = url;
+  document.getElementById('es-text').textContent = prompt.slice(0, 60) + (prompt.length > 60 ? '…' : '');
+  document.getElementById('edit-strip').style.display = 'flex';
+  document.getElementById('edit-indicator').style.display = 'flex';
+  document.getElementById('prompt-input').placeholder = 'Décris les modifications…';
+  document.getElementById('prompt-input').focus();
+  showToast('Sélectionné pour édition', '✎');
+}
+
+function clearEdit() {
+  editTarget = null;
+  document.getElementById('edit-strip').style.display = 'none';
+  document.getElementById('edit-indicator').style.display = 'none';
+  document.getElementById('prompt-input').placeholder = 'Décris ton image…';
+}
+
+function delEntry(id) {
+  document.getElementById('entry-' + id)?.remove();
+  if (editTarget?.id === id) clearEdit();
+}
+
+function downloadImg(url, id) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'visiogen_' + id + '.jpg';
+  a.target = '_blank';
+  a.click();
+  showToast('Téléchargement', '↓');
+}
+
+function clearFeed() {
+  const feed = document.getElementById('feed');
+  feed.innerHTML = '';
+  const empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.id = 'empty-state';
+  empty.innerHTML = `
+    <div class="orb">✦</div>
+    <div class="empty-h">Que veux-tu créer ?</div>
+    <div class="empty-sub">Décris une image et laisse l'IA la générer</div>
+    <div class="sugs">
+      <button class="sug" onclick="useSug(this)">Portrait d'une femme en forêt tropicale, lumière dorée</button>
+      <button class="sug" onclick="useSug(this)">Architecture futuriste au coucher du soleil, style Zaha Hadid</button>
+      <button class="sug" onclick="useSug(this)">Paysage de Martinique, plage de sable blanc, eau turquoise</button>
+    </div>`;
+  feed.appendChild(empty);
+  clearEdit();
+  generating = false;
+  const btn = document.getElementById('send-btn');
+  btn.classList.remove('spin');
+  btn.disabled = false;
+  btn.textContent = '↑';
+}
+
+function useSug(el) {
+  document.getElementById('prompt-input').value = el.textContent;
+  document.getElementById('prompt-input').focus();
+}
+
+function scrollFeed() {
+  setTimeout(() => {
+    const f = document.getElementById('feed');
+    f.scrollTo({ top: f.scrollHeight, behavior: 'smooth' });
+  }, 100);
+}
+
+function randomSeed() {
+  document.getElementById('seed-input').value = Math.floor(Math.random() * 999999);
+}
+
+function onKey(e) {
+  if (e.key === 'Enter') generate();
+}
+
+function openSheet() {
+  document.getElementById('sheet').style.display = 'block';
+  document.getElementById('overlay').style.display = 'block';
+}
+
+function closeSheet() {
+  document.getElementById('sheet').style.display = 'none';
+  document.getElementById('overlay').style.display = 'none';
+}
+
+function showToast(msg, emoji) {
+  const t = document.getElementById('toast');
+  t.innerHTML = '<span>' + emoji + '</span><span>' + msg + '</span>';
+  t.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2000);
+}
+
+buildChips();
+buildStyleChips();
+</script>
+</body>
+</html>
